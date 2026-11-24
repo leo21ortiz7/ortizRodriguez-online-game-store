@@ -4,7 +4,9 @@
  */
 package business;
 
+import data.OrderDA;
 import data.UserDA;
+import data.WishlistDA;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -190,10 +192,28 @@ public class Game implements Serializable {
 
     public User getUser() {
         try {
-            return UserDA.selectUser(this.userID);
+            return UserDA.selectUser(userID);
         } catch (NamingException | SQLException ex) {
             Logger.getLogger(Game.class.getName()).log(Level.SEVERE, null, ex);
         }
         return null;
+    }
+    
+    public int getWishlistCount() {
+        try {
+            return WishlistDA.countWishlists(gameID);
+        } catch (NamingException | SQLException ex) {
+            Logger.getLogger(Game.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return -1;
+    }
+    
+    public int getOrderCount() {
+        try {
+            return OrderDA.countGameOrders(gameID);
+        } catch (NamingException | SQLException ex) {
+            Logger.getLogger(Game.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return -1;
     }
 }

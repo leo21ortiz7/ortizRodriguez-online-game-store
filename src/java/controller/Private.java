@@ -69,7 +69,6 @@ public class Private extends HttpServlet {
                     url = "/private/game.jsp";
 
                     Game game = GameDA.selectGame(Integer.parseInt(request.getParameter("gameID")));
-                    int wishlistCount = WishlistDA.countWishlists(game.getGameID());
                     LinkedHashMap<String, Role> userRoles = UserDA.selectUserRoles(myUser.getUserID());
 
                     if (userRoles.containsKey("CUSTOMER")) {
@@ -84,7 +83,6 @@ public class Private extends HttpServlet {
                     }
 
                     request.setAttribute("game", game);
-                    request.setAttribute("wishlistCount", wishlistCount);
                     request.setAttribute("userRoles", userRoles);
                     break;
                 }

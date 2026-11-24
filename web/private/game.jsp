@@ -94,7 +94,13 @@
         <!-- Wishlist Count -->
         <p>
             <strong>Wishlist Count:</strong>
-            <c:out value="${wishlistCount}"/>
+            <c:out value="${game.getWishlistCount()}"/>
+        </p>
+        
+        <!-- Order Count -->
+        <p>
+            <strong>${game.isReleased() ? 'Order' : 'Preorder'} Count:</strong>
+            <c:out value="${game.getOrderCount()}"/>
         </p>
 
         <!-- Customer Controls -->

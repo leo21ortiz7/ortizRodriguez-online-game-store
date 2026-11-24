@@ -440,6 +440,38 @@ public class OrderDA {
         }
     }
 
+    public static int countGameOrders(int gameID)
+            throws NamingException, SQLException {
+
+        ConnectionPool pool = ConnectionPool.getInstance();
+        Connection connection = pool.getConnection();
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        String query
+                = "SELECT COUNT(*) "
+                + "FROM order_items "
+                + "WHERE game_id = ?";
+
+        ps = connection.prepareStatement(query);
+
+        ps.setInt(1, gameID);
+
+        rs = ps.executeQuery();
+
+        int count = 0;
+
+        if (rs.next()) {
+            count = rs.getInt(1);
+        }
+
+        rs.close();
+        ps.close();
+        pool.freeConnection(connection);
+
+        return count;
+    }
+
     // MAP ORDER ITEM
     private static OrderItem mapOrderItem(ResultSet rs) throws SQLException {
 
