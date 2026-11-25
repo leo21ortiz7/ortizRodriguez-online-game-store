@@ -165,6 +165,6 @@
 
         </c:if>
 
-        <script src="${pageContext.request.contextPath}/js/asyncActions.js"/>
+        <script src="${pageContext.request.contextPath}/js/asyncActions.js"></script>
     </body>
 </html>

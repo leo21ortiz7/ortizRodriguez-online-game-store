@@ -127,7 +127,7 @@ public class Private extends HttpServlet {
                         WishlistDA.insertWishlistGame(myUser.getUserID(), id);
 
                         response.setContentType("text/plain;charset=UTF-8");
-                        response.getWriter().write("Game added to cart!");
+                        response.getWriter().write("Game added to wishlist!");
                         return;
 
                     } catch (NumberFormatException ex) {
