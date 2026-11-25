@@ -11,6 +11,20 @@
         <h1><c:out value="${developer.getUsername()}"/></h1>
         <a href="<c:url value='Developer?action=viewNewGame'/>" style='background-color: green'>New Game</a>
         <!--SUMMARY STATS HERE-->
+        <div>
+            <p>
+                <strong>Wishlists: </strong>
+                <c:out value="${devWishlists}"/>
+            </p>
+            <p>
+                <strong>Order: </strong>
+                <c:out value="${devOrders}"/>
+            </p>
+            <p>
+                <strong>Preorders: </strong>
+                <c:out value="${devPreorders}"/>
+            </p>
+        </div>
         <%@include file="../WEB-INF/jspf/searchBar.jspf" %>
         <form action="${controller}" method="post">
             <input type="hidden" name="action" value="multiTagFilter">

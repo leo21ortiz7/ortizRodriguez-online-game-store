@@ -140,22 +140,42 @@ public class Private extends HttpServlet {
                 case "checkoutGame": {
                     String gameID = request.getParameter("gameID");
                     url = "/Customer?gameID=" + gameID;
-                    
+
                     break;
                 }
-                
+
                 case "viewDev": {
                     url = "/private/developerProfile.jsp";
 
                     String devID = request.getParameter("devID");
 
                     User user = UserDA.selectUser(Integer.parseInt(devID));
-                    
-                    LinkedHashMap<Integer, Game> devGames = new LinkedHashMap();
-                    devGames = GameDA.selectGamesByUserID(user.getUserID());
-                    
+
+                    LinkedHashMap<Integer, Game> devGames
+                            = GameDA.selectGamesByUserID(user.getUserID());
+
+                    int devWishlists = 0;
+                    int devOrders = 0;
+                    int devPreorders = 0;
+
+                    for (Game game : devGames.values()) {
+
+                        devWishlists += game.getWishlistCount();
+
+                        if (game.isReleased()) {
+                            devOrders += game.getOrderCount();
+                        } else {
+                            devPreorders += game.getOrderCount();
+                        }
+                    }
+
                     request.setAttribute("developer", user);
                     request.setAttribute("devGames", devGames);
+
+                    request.setAttribute("devWishlists", devWishlists);
+                    request.setAttribute("devOrders", devOrders);
+                    request.setAttribute("devPreorders", devPreorders);
+
                     break;
                 }
 
