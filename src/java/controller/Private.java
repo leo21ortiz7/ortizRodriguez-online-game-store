@@ -56,6 +56,7 @@ public class Private extends HttpServlet {
         HttpSession session = request.getSession();
 
         User myUser = (User) session.getAttribute("myUser");
+        LinkedHashMap<String, Role> userRoles = (LinkedHashMap<String, Role>) session.getAttribute("userRoles");
 
         ArrayList errors = new ArrayList();
 
@@ -69,7 +70,6 @@ public class Private extends HttpServlet {
                     url = "/private/game.jsp";
 
                     Game game = GameDA.selectGame(Integer.parseInt(request.getParameter("gameID")));
-                    LinkedHashMap<String, Role> userRoles = UserDA.selectUserRoles(myUser.getUserID());
 
                     if (userRoles.containsKey("CUSTOMER")) {
                         // Check ownership of game
@@ -153,7 +153,7 @@ public class Private extends HttpServlet {
                     
                     LinkedHashMap<Integer, Game> devGames = new LinkedHashMap();
                     devGames = GameDA.selectGamesByUserID(user.getUserID());
-
+                    
                     request.setAttribute("developer", user);
                     request.setAttribute("devGames", devGames);
                     break;

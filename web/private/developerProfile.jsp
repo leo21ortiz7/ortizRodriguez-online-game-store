@@ -23,29 +23,32 @@
         <table>
             <c:forEach items="${devGames}" var="game">
                 <%@include file="../WEB-INF/jspf/catalogGame.jspf" %>
-                <tr>
-                    <td>
-                        <!--UPDATE-->
-                        <form action="Developer" method="post">
-                            <input type="hidden" name="action" value="viewUpdateGame">
-                            <input type="hidden" name="gameID" value="${game.value.getGameID()}">
-                            <input type="submit" value="Update Game Data">
-                        </form>
+                
+                <c:if test="${userRoles.containsKey('DEVELOPER') && myUser.isGameCreator(game.value.getUserID())}">
+                    <tr>
+                        <td>
+                            <!--UPDATE-->
+                            <form action="Developer" method="post">
+                                <input type="hidden" name="action" value="viewUpdateGame">
+                                <input type="hidden" name="gameID" value="${game.value.getGameID()}">
+                                <input type="submit" value="Update Game Data">
+                            </form>
 
-                        <form action="Developer" method="post">
-                            <input type="hidden" name="action" value="viewUpdateGallery">
-                            <input type="hidden" name="gameID" value="${game.value.getGameID()}">
-                            <input type="submit" value="Update Gallery">
-                        </form>
+                            <form action="Developer" method="post">
+                                <input type="hidden" name="action" value="viewUpdateGallery">
+                                <input type="hidden" name="gameID" value="${game.value.getGameID()}">
+                                <input type="submit" value="Update Gallery">
+                            </form>
 
-                        <!--DELETE-->
-                        <form action="Developer" method="post" onsubmit="return confirm('Are you sure you want to delete this game?');">
-                            <input type="hidden" name="action" value="deleteGame">
-                            <input type="hidden" name="gameID" value="${game.value.getGameID()}">
-                            <input type="submit" value="Delete Game">
-                        </form>
-                    </td>
-                </tr>
+                            <!--DELETE-->
+                            <form action="Developer" method="post" onsubmit="return confirm('Are you sure you want to delete this game?');">
+                                <input type="hidden" name="action" value="deleteGame">
+                                <input type="hidden" name="gameID" value="${game.value.getGameID()}">
+                                <input type="submit" value="Delete Game">
+                            </form>
+                        </td>
+                    </tr>
+                </c:if>
             </c:forEach>
         </table>
     </body>

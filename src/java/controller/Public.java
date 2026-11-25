@@ -89,7 +89,9 @@ public class Public extends HttpServlet {
                     if (user == null || !password.equals(user.getPassword())) {
                         request.setAttribute("message", "invalid credentials");
                     } else {
+                        LinkedHashMap<String, Role> userRoles = UserDA.selectUserRoles(user.getUserID());
                         session.setAttribute("myUser", user);
+                        session.setAttribute("userRoles", userRoles);
                         request.setAttribute("message", "Successfull Login!");
 
                         url = "/Public?action=viewCatalog";
