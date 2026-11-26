@@ -71,6 +71,7 @@ public class Customer extends HttpServlet {
                 case "viewLibrary": {
                     LinkedHashMap<Integer, Game> libraryGames = LibraryDA.selectLibrary(myUser.getUserID());
                     session.setAttribute("libraryGames", libraryGames);
+                    request.setAttribute("showGameStats", false);
                     url = "/customer/library.jsp";
                     break;
                 }

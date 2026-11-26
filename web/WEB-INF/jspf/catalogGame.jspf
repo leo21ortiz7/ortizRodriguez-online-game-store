@@ -17,12 +17,14 @@
 
 <tr><td>$${game.value.getGamePrice()}</td></tr>
 
-<tr>
-    <td>
-        Wishlists: ${game.value.getWishlistCount()} | 
-        ${game.value.isReleased() ? 'Orders' : 'Preorders'}: ${game.value.getOrderCount()}
-    </td>
-</tr>
+<c:if test="${showGameStats != false}">
+    <tr>
+        <td>
+            Wishlists: ${game.value.getWishlistCount()} | 
+            ${game.value.isReleased() ? 'Orders' : 'Preorders'}: ${game.value.getOrderCount()}
+        </td>
+    </tr>
+</c:if>
 
 <c:if test="${!game.value.getGameTags().isEmpty() && showTags != false}">
     <tr>
