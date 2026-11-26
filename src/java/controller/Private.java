@@ -72,9 +72,14 @@ public class Private extends HttpServlet {
                     Game game = GameDA.selectGame(Integer.parseInt(request.getParameter("gameID")));
 
                     if (userRoles.containsKey("CUSTOMER")) {
-                        // Check ownership of game
+                        // Check status of user to game
                         boolean ownsGame = LibraryDA.ownsGame(myUser.getUserID(), game.getGameID());
+                        boolean isWishlisted = WishlistDA.exists(myUser.getUserID(), game.getGameID());
+                        boolean isCarted = CartDA.exists(myUser.getUserID(), game.getGameID());
+                        
                         request.setAttribute("ownsGame", ownsGame);
+                        request.setAttribute("isWishlisted", isWishlisted);
+                        request.setAttribute("isCarted", isCarted);
                     }
 
                     if (userRoles.containsKey("DEVELOPER")) {
@@ -84,63 +89,6 @@ public class Private extends HttpServlet {
 
                     request.setAttribute("game", game);
                     request.setAttribute("userRoles", userRoles);
-                    break;
-                }
-
-                case "addToCart": {
-                    String gameID = request.getParameter("gameID");
-
-                    if (gameID == null || gameID.isBlank()) {
-                        response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                                "Missing gameID parameter.");
-                        return;
-                    }
-
-                    try {
-                        int id = Integer.parseInt(gameID);
-
-                        CartDA.insertCartGame(myUser.getUserID(), id);
-
-                        response.setContentType("text/plain;charset=UTF-8");
-                        response.getWriter().write("Game added to cart!");
-                        return;
-
-                    } catch (NumberFormatException ex) {
-                        response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                                "Invalid gameID parameter.");
-                        return;
-                    }
-                }
-
-                case "addToWishlist": {
-                    String gameID = request.getParameter("gameID");
-
-                    if (gameID == null || gameID.isBlank()) {
-                        response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                                "Missing gameID parameter.");
-                        return;
-                    }
-
-                    try {
-                        int id = Integer.parseInt(gameID);
-
-                        WishlistDA.insertWishlistGame(myUser.getUserID(), id);
-
-                        response.setContentType("text/plain;charset=UTF-8");
-                        response.getWriter().write("Game added to wishlist!");
-                        return;
-
-                    } catch (NumberFormatException ex) {
-                        response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                                "Invalid gameID parameter.");
-                        return;
-                    }
-                }
-
-                case "checkoutGame": {
-                    String gameID = request.getParameter("gameID");
-                    url = "/Customer?gameID=" + gameID;
-
                     break;
                 }
 

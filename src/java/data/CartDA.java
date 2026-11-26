@@ -17,7 +17,7 @@ import javax.naming.NamingException;
  * @author leo21
  */
 public class CartDA {
-    
+
     public static int insertCartGame(int userID, int gameID)
             throws NamingException, SQLException {
 
@@ -64,28 +64,32 @@ public class CartDA {
 
         return rows;
     }
-    
+
     public static int deleteCartGame(int gameID, int userID)
             throws NamingException, SQLException {
 
         ConnectionPool pool = ConnectionPool.getInstance();
         Connection connection = pool.getConnection();
-        PreparedStatement ps = null;
+        int rows = 0;
 
         String query
                 = "DELETE FROM cart_games "
                 + "WHERE game_id = ? "
                 + "AND user_id = ?";
 
-        ps = connection.prepareStatement(query);
+        try {
+            PreparedStatement ps = connection.prepareStatement(query);
 
-        ps.setInt(1, gameID);
-        ps.setInt(2, userID);
+            ps.setInt(1, gameID);
+            ps.setInt(2, userID);
 
-        int rows = ps.executeUpdate();
+            rows = ps.executeUpdate();
 
-        ps.close();
-        pool.freeConnection(connection);
+            ps.close();
+
+        } finally {
+            pool.freeConnection(connection);
+        }
 
         return rows;
     }
@@ -274,5 +278,30 @@ public class CartDA {
         pool.freeConnection(connection);
 
         return games;
+    }
+
+    public static boolean exists(int userID, int gameID)
+            throws NamingException, SQLException {
+
+        ConnectionPool pool = ConnectionPool.getInstance();
+        Connection connection = pool.getConnection();
+
+        String query
+                = "SELECT 1 "
+                + "FROM cart_games "
+                + "WHERE user_id = ? AND game_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+
+            ps.setInt(1, userID);
+            ps.setInt(2, gameID);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+
+        } finally {
+            pool.freeConnection(connection);
+        }
     }
 }

@@ -114,23 +114,23 @@
                 <c:otherwise>
 
                     <!-- Add to Cart -->
-                    <form action="${pageContext.request.contextPath}/Private" method="post" class="async-form">
-                        <input type="hidden" name="action" value="addToCart">
+                    <form action="Customer" method="post" class="async-form">
+                        <input type="hidden" name="action" value="${isCarted ? 'removeFromCartAsync' : 'addToCartAsync'}">
                         <input type="hidden" name="gameID" value="${game.gameID}">
-                        <button type="submit">Add to Cart</button>
+                        <button type="submit">${isCarted ? 'Remove From Cart' : 'Add to Cart'}</button>
                         <p class="action-message"></p>
                     </form>
 
                     <!-- Add to Wishlist -->
-                    <form action="${pageContext.request.contextPath}/Private" method="post" class="async-form">
-                        <input type="hidden" name="action" value="addToWishlist">
+                    <form action="Customer" method="post" class="async-form">
+                        <input type="hidden" name="action" value="${isWishlisted ? 'removeFromWishlistAsync' : 'addToWishlistAsync'}">
                         <input type="hidden" name="gameID" value="${game.gameID}">
-                        <button type="submit">Add to Wishlist</button>
+                        <button type="submit">${isWishlisted ? 'Remove From Wishlist' : 'Add To Wishlist'}</button>
                         <p class="action-message"></p>
                     </form>
 
                     <!-- Buy Now -->
-                    <form action="Private" method="post">
+                    <form action="Customer" method="post">
                         <input type="hidden" name="action" value="checkoutGame">
                         <input type="hidden" name="gameID" value="${game.gameID}">
                         <c:choose>
