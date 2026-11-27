@@ -25,7 +25,7 @@
         </form>
         <br>
         <table>
-            <c:forEach items="${catalog}" var="game">
+            <c:forEach items="${gameList}" var="game">
                 <%@include file="WEB-INF/jspf/catalogGame.jspf" %>
             </c:forEach>
         </table>

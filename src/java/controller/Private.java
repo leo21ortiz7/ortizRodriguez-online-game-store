@@ -76,7 +76,7 @@ public class Private extends HttpServlet {
                         boolean ownsGame = LibraryDA.ownsGame(myUser.getUserID(), game.getGameID());
                         boolean isWishlisted = WishlistDA.exists(myUser.getUserID(), game.getGameID());
                         boolean isCarted = CartDA.exists(myUser.getUserID(), game.getGameID());
-                        
+
                         request.setAttribute("ownsGame", ownsGame);
                         request.setAttribute("isWishlisted", isWishlisted);
                         request.setAttribute("isCarted", isCarted);
@@ -118,11 +118,79 @@ public class Private extends HttpServlet {
                     }
 
                     request.setAttribute("developer", user);
+                    request.setAttribute("devTerm", user.getUsername());
                     request.setAttribute("devGames", devGames);
 
                     request.setAttribute("devWishlists", devWishlists);
                     request.setAttribute("devOrders", devOrders);
                     request.setAttribute("devPreorders", devPreorders);
+
+                    break;
+                }
+
+                case "search": {
+                    url = "/private/developerProfile.jsp";
+
+                    String gameTerm = request.getParameter("gameTerm");
+                    String devTerm = request.getParameter("devTerm");
+
+                    LinkedHashMap<Integer, Game> searchedList = GameSearch.search(gameTerm, devTerm);
+
+                    session.setAttribute("gameTerm", gameTerm);
+                    session.setAttribute("devTerm", devTerm);
+                    session.setAttribute("catalog", searchedList);
+                    session.setAttribute("devList", searchedList);
+                    request.setAttribute("gameList", searchedList);
+
+                    break;
+                }
+
+                case "singleTagFilter": {
+                    url = "/private/developerProfile.jsp";
+
+                    LinkedHashMap<Integer, Game> devList = new LinkedHashMap<>();
+                    devList = (LinkedHashMap<Integer, Game>) session.getAttribute("devList");
+
+                    // Filter method takes list of tags
+                    LinkedHashMap<Integer, Tag> tagFilterList = new LinkedHashMap<>();
+                    Tag tag = TagDA.selectTag(Integer.parseInt(request.getParameter("tagID")));
+                    tagFilterList.put(tag.getTagID(), tag);
+
+                    LinkedHashMap<Integer, Game> searchedCatalog = GameSearch.tagFilterExclusive(devList, tagFilterList);
+
+                    session.setAttribute("devList", searchedCatalog);
+                    request.setAttribute("gameList", searchedCatalog);
+
+                    break;
+                }
+
+                case "multiTagFilter": {
+                    url = "/catalog.jsp";
+
+                    LinkedHashMap<Integer, Game> devList = new LinkedHashMap();
+                    LinkedHashMap<Integer, Game> filteredList = new LinkedHashMap<>();
+                    LinkedHashMap<Integer, Tag> tagFilterList = new LinkedHashMap<>();
+
+                    devList = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
+
+                    String[] selectedTags = request.getParameterValues("tags");
+
+                    String restriction = request.getParameter("filterRestriction");
+
+                    if (selectedTags != null) {
+                        for (String tagID : selectedTags) {
+                            Tag tag = TagDA.selectTag(Integer.parseInt(tagID));
+                            tagFilterList.put(tag.getTagID(), tag);
+                        }
+
+                        if (restriction == null || restriction.equals("inclusive")) {
+                            filteredList = GameSearch.tagFilterInclusive(devList, tagFilterList);
+                        } else {
+                            filteredList = GameSearch.tagFilterExclusive(devList, tagFilterList);
+                        }
+
+                        request.setAttribute("gameList", filteredList);
+                    }
 
                     break;
                 }

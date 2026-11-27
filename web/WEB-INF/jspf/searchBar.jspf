@@ -7,7 +7,7 @@
         <lable for="gameTerm">Game:</lable>
         <input type="text" id="gameTerm" name="gameTerm" value="${gameTerm}">
         <lable for="devTerm" ${hideDevTerm ? 'hidden' : ''}>Developer:</lable>
-        <input type="text" id="devTerm" name="devTerm" value="${devTerm}" ${hideDevTerm ? 'hidden' : ''}>
+        <input type="${hideDevTerm ? 'hidden' : 'text'}" id="devTerm" name="devTerm" value="${devTerm}">
         <input type="submit" value="Search" hidden>
     </form>
 </div>

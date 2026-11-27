@@ -71,8 +71,15 @@ public class Public extends HttpServlet {
                 }
 
                 case "viewCatalog": {
-                    session.setAttribute("catalog", GameDA.selectAllGames());
+                    LinkedHashMap<Integer, Game> catalog = new LinkedHashMap();
+                    catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
+                    if (catalog.isEmpty()) {
+                        catalog = GameDA.selectAllGames();
+                    }
+                    request.setAttribute("gameList", catalog);
                     session.setAttribute("tags", TagDA.selectAllTags());
+                    session.setAttribute("gameTerm", "");
+                    session.setAttribute("devTerm", "");
 
                     url = "/catalog.jsp";
                     break;
@@ -92,6 +99,7 @@ public class Public extends HttpServlet {
                         LinkedHashMap<String, Role> userRoles = UserDA.selectUserRoles(user.getUserID());
                         session.setAttribute("myUser", user);
                         session.setAttribute("userRoles", userRoles);
+                        session.setAttribute("catalog", GameDA.selectAllGames());
                         request.setAttribute("message", "Successfull Login!");
 
                         url = "/Public?action=viewCatalog";
@@ -131,6 +139,7 @@ public class Public extends HttpServlet {
                     session.setAttribute("gameTerm", gameTerm);
                     session.setAttribute("devTerm", devTerm);
                     session.setAttribute("catalog", searchedCatalog);
+                    request.setAttribute("gameList", searchedCatalog);
                     
 
                     break;
@@ -142,7 +151,7 @@ public class Public extends HttpServlet {
                     LinkedHashMap<Integer, Game> catalog = new LinkedHashMap<>();
                     catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
 
-                    // Filter method only takes array of tags
+                    // Filter method takes list of tags
                     LinkedHashMap<Integer, Tag> tagFilterList = new LinkedHashMap<>();
                     Tag tag = TagDA.selectTag(Integer.parseInt(request.getParameter("tagID")));
                     tagFilterList.put(tag.getTagID(), tag);
@@ -150,6 +159,7 @@ public class Public extends HttpServlet {
                     LinkedHashMap<Integer, Game> searchedCatalog = GameSearch.tagFilterExclusive(catalog, tagFilterList);
 
                     session.setAttribute("catalog", searchedCatalog);
+                    request.setAttribute("gameList", searchedCatalog);
 
                     break;
                 }
@@ -157,11 +167,12 @@ public class Public extends HttpServlet {
                 case "multiTagFilter": {
                     url = "/catalog.jsp";
 
-                    LinkedHashMap<Integer, Game> catalog = new LinkedHashMap<>();
+                    LinkedHashMap<Integer, Game> catalog = new LinkedHashMap();
                     LinkedHashMap<Integer, Game> filteredCatalog = new LinkedHashMap<>();
                     LinkedHashMap<Integer, Tag> tagFilterList = new LinkedHashMap<>();
                     
                     catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
+                    
                     String[] selectedTags = request.getParameterValues("tags");
                     
                     String restriction = request.getParameter("filterRestriction");
@@ -178,7 +189,7 @@ public class Public extends HttpServlet {
                             filteredCatalog = GameSearch.tagFilterExclusive(catalog, tagFilterList);
                         }
                         
-                        request.setAttribute("catalog", filteredCatalog);
+                        request.setAttribute("gameList", filteredCatalog);
                     }
                     
                     break;
