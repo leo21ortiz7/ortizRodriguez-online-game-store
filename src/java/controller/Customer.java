@@ -78,6 +78,9 @@ public class Customer extends HttpServlet {
 
                 case "viewCart": {
                     LinkedHashMap<Integer, Game> cartGames = CartDA.selectUserCartGames(myUser.getUserID());
+                    
+                    LinkedHashMap<Integer, Game> libraryGames = LibraryDA.selectLibrary(myUser.getUserID());
+                    cartGames.keySet().removeIf(key -> libraryGames.containsKey(key));
 
                     BigDecimal totalPrice = BigDecimal.ZERO;
 
@@ -85,7 +88,7 @@ public class Customer extends HttpServlet {
                         totalPrice = totalPrice.add(game.getGamePrice());
                     }
 
-                    request.setAttribute("cartGames", cartGames);
+                    session.setAttribute("cartGames", cartGames);
                     session.setAttribute("totalPrice", totalPrice);
                     url = "/customer/cart.jsp";
                     break;
@@ -227,6 +230,9 @@ public class Customer extends HttpServlet {
 
                 case "checkoutCart": {
                     LinkedHashMap<Integer, Game> checkoutGames = CartDA.selectUserCartGames(myUser.getUserID());
+                    
+                    LinkedHashMap<Integer, Game> libraryGames = LibraryDA.selectLibrary(myUser.getUserID());
+                    checkoutGames.keySet().removeIf(key -> libraryGames.containsKey(key));
 
                     request.setAttribute("showTags", false);
                     session.setAttribute("checkoutGames", checkoutGames);

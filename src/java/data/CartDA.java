@@ -94,6 +94,28 @@ public class CartDA {
         return rows;
     }
 
+    public static int deleteCartGame(
+            Connection connection, int userID, int gameID)
+            throws SQLException {
+
+        int rows = 0;
+
+        String query
+                = "DELETE FROM cart_games "
+                + "WHERE game_id = ? "
+                + "AND user_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+
+            ps.setInt(1, gameID);
+            ps.setInt(2, userID);
+
+            rows = ps.executeUpdate();
+        }
+
+        return rows;
+    }
+
     public static Game selectCartGame(int cartGameID)
             throws NamingException, SQLException {
 

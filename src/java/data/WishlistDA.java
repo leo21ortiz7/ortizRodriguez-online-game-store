@@ -93,6 +93,28 @@ public class WishlistDA {
 
         return rows;
     }
+    
+    public static int deleteWishlistGame(
+            Connection connection, int userID, int gameID)
+            throws SQLException {
+
+        int rows = 0;
+
+        String query
+                = "DELETE FROM wishlists "
+                + "WHERE game_id = ? "
+                + "AND user_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+
+            ps.setInt(1, gameID);
+            ps.setInt(2, userID);
+
+            rows = ps.executeUpdate();
+        }
+
+        return rows;
+    }
 
     public static Game selectWishlistGame(int wishlistID)
             throws NamingException, SQLException {

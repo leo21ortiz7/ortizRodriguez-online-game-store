@@ -5,10 +5,12 @@ import business.Game;
 import business.Order;
 import business.OrderItem;
 import business.Payment;
+import data.CartDA;
 import data.TransactionDA;
 import data.OrderDA;
 import data.PaymentDA;
 import data.LibraryDA;
+import data.WishlistDA;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -91,18 +93,22 @@ public class Checkout {
                 throw new SQLException("Failed to insert payment.");
             }
 
-            // 4. Add each purchased game to the user's library.
             for (Integer gameID : games.keySet()) {
 
+                // 4. Add each purchased game to the user's library.
                 int libraryGameID = LibraryDA.insertLibraryGame(
                         connection, order.getUserID(), gameID);
+                
+                // 5. Remove each purchased game from the user's cart and wishlist.
+                CartDA.deleteCartGame(connection, order.getUserID(), gameID);
+                WishlistDA.deleteWishlistGame(connection, order.getUserID(), gameID);
 
                 if (libraryGameID < 0) {
                     throw new SQLException(
                             "Failed to add purchased game to library.");
                 }
             }
-
+            
             // Return the generated order ID.
             return orderID;
         });
