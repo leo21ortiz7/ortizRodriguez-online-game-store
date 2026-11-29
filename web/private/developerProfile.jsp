@@ -35,7 +35,7 @@
         </form>
         <br>
         <table>
-            <c:forEach items="${devGames}" var="game">
+            <c:forEach items="${gameList}" var="game">
                 <%@include file="../WEB-INF/jspf/catalogGame.jspf" %>
                 
                 <c:if test="${userRoles.containsKey('DEVELOPER') && myUser.isGameCreator(game.value.getUserID())}">

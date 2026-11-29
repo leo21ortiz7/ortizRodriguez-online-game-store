@@ -117,10 +117,11 @@ public class Private extends HttpServlet {
                         }
                     }
 
-                    request.setAttribute("developer", user);
-                    request.setAttribute("devTerm", user.getUsername());
-                    request.setAttribute("devGames", devGames);
-
+                    session.setAttribute("developer", user);
+                    session.setAttribute("devList", devGames);
+                    session.setAttribute("gameList", devGames);
+                    session.setAttribute("gameTerm", "");
+                    session.setAttribute("devTerm", user.getUsername());
                     request.setAttribute("devWishlists", devWishlists);
                     request.setAttribute("devOrders", devOrders);
                     request.setAttribute("devPreorders", devPreorders);
@@ -131,16 +132,19 @@ public class Private extends HttpServlet {
                 case "search": {
                     url = "/private/developerProfile.jsp";
 
+                    User dev = (User) session.getAttribute("developer");
+                    LinkedHashMap<Integer, Game> devList = (LinkedHashMap<Integer, Game>) session.getAttribute("devList");
+
                     String gameTerm = request.getParameter("gameTerm");
                     String devTerm = request.getParameter("devTerm");
 
-                    LinkedHashMap<Integer, Game> searchedList = GameSearch.search(gameTerm, devTerm);
+                    LinkedHashMap<Integer, Game> searchedList = GameSearch.search(devList, gameTerm, devTerm);
+                    searchedList.values().removeIf(game -> game.getUserID() != dev.getUserID());
 
                     session.setAttribute("gameTerm", gameTerm);
                     session.setAttribute("devTerm", devTerm);
-                    session.setAttribute("catalog", searchedList);
-                    session.setAttribute("devList", searchedList);
-                    request.setAttribute("gameList", searchedList);
+                    //session.setAttribute("devList", searchedList);
+                    session.setAttribute("gameList", searchedList);
 
                     break;
                 }
@@ -156,28 +160,30 @@ public class Private extends HttpServlet {
                     Tag tag = TagDA.selectTag(Integer.parseInt(request.getParameter("tagID")));
                     tagFilterList.put(tag.getTagID(), tag);
 
-                    LinkedHashMap<Integer, Game> searchedCatalog = GameSearch.tagFilterExclusive(devList, tagFilterList);
+                    LinkedHashMap<Integer, Game> searchedList = GameSearch.tagFilterExclusive(devList, tagFilterList);
 
-                    session.setAttribute("devList", searchedCatalog);
-                    request.setAttribute("gameList", searchedCatalog);
+                    //session.setAttribute("devList", searchedList);
+                    session.setAttribute("gameList", searchedList);
 
                     break;
                 }
 
                 case "multiTagFilter": {
-                    url = "/catalog.jsp";
+                    url = "/private/developerProfile.jsp";
 
                     LinkedHashMap<Integer, Game> devList = new LinkedHashMap();
                     LinkedHashMap<Integer, Game> filteredList = new LinkedHashMap<>();
                     LinkedHashMap<Integer, Tag> tagFilterList = new LinkedHashMap<>();
 
-                    devList = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
+                    devList = (LinkedHashMap<Integer, Game>) session.getAttribute("devList");
 
                     String[] selectedTags = request.getParameterValues("tags");
 
                     String restriction = request.getParameter("filterRestriction");
 
-                    if (selectedTags != null) {
+                    if (selectedTags == null || selectedTags.length == 0) {
+                        filteredList = (LinkedHashMap<Integer, Game>) session.getAttribute("devList");
+                    } else {
                         for (String tagID : selectedTags) {
                             Tag tag = TagDA.selectTag(Integer.parseInt(tagID));
                             tagFilterList.put(tag.getTagID(), tag);
@@ -188,10 +194,9 @@ public class Private extends HttpServlet {
                         } else {
                             filteredList = GameSearch.tagFilterExclusive(devList, tagFilterList);
                         }
-
-                        request.setAttribute("gameList", filteredList);
                     }
-
+                    
+                    session.setAttribute("gameList", filteredList);
                     break;
                 }
 

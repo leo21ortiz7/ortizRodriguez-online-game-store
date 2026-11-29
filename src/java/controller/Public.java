@@ -76,7 +76,7 @@ public class Public extends HttpServlet {
                     if (catalog.isEmpty()) {
                         catalog = GameDA.selectAllGames();
                     }
-                    request.setAttribute("gameList", catalog);
+                    session.setAttribute("gameList", catalog);
                     session.setAttribute("tags", TagDA.selectAllTags());
                     session.setAttribute("gameTerm", "");
                     session.setAttribute("devTerm", "");
@@ -130,16 +130,19 @@ public class Public extends HttpServlet {
 
                 case "search": {
                     url = "/catalog.jsp";
+                    
+                    LinkedHashMap<Integer, Game> catalog = new LinkedHashMap<>();
+                    catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
 
                     String gameTerm = request.getParameter("gameTerm");
                     String devTerm = request.getParameter("devTerm");
 
-                    LinkedHashMap<Integer, Game> searchedCatalog = GameSearch.search(gameTerm, devTerm);
+                    LinkedHashMap<Integer, Game> searchedCatalog = GameSearch.search(catalog, gameTerm, devTerm);
 
                     session.setAttribute("gameTerm", gameTerm);
                     session.setAttribute("devTerm", devTerm);
-                    session.setAttribute("catalog", searchedCatalog);
-                    request.setAttribute("gameList", searchedCatalog);
+                    //session.setAttribute("catalog", searchedCatalog);
+                    session.setAttribute("gameList", searchedCatalog);
                     
 
                     break;
@@ -158,8 +161,8 @@ public class Public extends HttpServlet {
 
                     LinkedHashMap<Integer, Game> searchedCatalog = GameSearch.tagFilterExclusive(catalog, tagFilterList);
 
-                    session.setAttribute("catalog", searchedCatalog);
-                    request.setAttribute("gameList", searchedCatalog);
+                    //session.setAttribute("catalog", searchedCatalog);
+                    session.setAttribute("gameList", searchedCatalog);
 
                     break;
                 }
@@ -189,7 +192,7 @@ public class Public extends HttpServlet {
                             filteredCatalog = GameSearch.tagFilterExclusive(catalog, tagFilterList);
                         }
                         
-                        request.setAttribute("gameList", filteredCatalog);
+                        session.setAttribute("gameList", filteredCatalog);
                     }
                     
                     break;
