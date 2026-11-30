@@ -11,6 +11,7 @@ import business.User;
 import data.CartDA;
 import data.GameDA;
 import data.LibraryDA;
+import data.UserDA;
 import data.WishlistDA;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -57,6 +58,26 @@ public class Customer extends HttpServlet {
 
         ArrayList errors = new ArrayList();
 
+        // Verify that the user is logged in.
+        if (myUser == null) {
+            response.sendRedirect(request.getContextPath()
+                    + "/Public?action=viewLogin");
+            return;
+        }
+
+        try {
+            // Verify customer role.
+            if (!UserDA.hasRole(myUser.getUserID(), "CUSTOMER")) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
+
+        } catch (SQLException | NamingException ex) {
+            LOG.log(Level.SEVERE, "*** Authorization Error", ex);
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            return;
+        }
+
         if (action == null) {
             action = "viewCustomerHome";
         }
@@ -78,7 +99,7 @@ public class Customer extends HttpServlet {
 
                 case "viewCart": {
                     LinkedHashMap<Integer, Game> cartGames = CartDA.selectUserCartGames(myUser.getUserID());
-                    
+
                     LinkedHashMap<Integer, Game> libraryGames = LibraryDA.selectLibrary(myUser.getUserID());
                     cartGames.keySet().removeIf(key -> libraryGames.containsKey(key));
 
@@ -230,7 +251,7 @@ public class Customer extends HttpServlet {
 
                 case "checkoutCart": {
                     LinkedHashMap<Integer, Game> checkoutGames = CartDA.selectUserCartGames(myUser.getUserID());
-                    
+
                     LinkedHashMap<Integer, Game> libraryGames = LibraryDA.selectLibrary(myUser.getUserID());
                     checkoutGames.keySet().removeIf(key -> libraryGames.containsKey(key));
 

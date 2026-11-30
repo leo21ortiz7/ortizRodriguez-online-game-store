@@ -497,4 +497,29 @@ public class GameDA {
 
         return images;
     }
+
+    public static boolean galleryImageBelongsToGame(
+            int imageID, int gameID)
+            throws NamingException, SQLException {
+
+        ConnectionPool pool = ConnectionPool.getInstance();
+        Connection connection = pool.getConnection();
+
+        String query
+                = "SELECT 1 FROM gallery_images "
+                + "WHERE gallery_image_id = ? AND game_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+
+            ps.setInt(1, imageID);
+            ps.setInt(2, gameID);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+
+        } finally {
+            pool.freeConnection(connection);
+        }
+    }
 }

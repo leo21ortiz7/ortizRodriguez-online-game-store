@@ -63,7 +63,7 @@ public class Public extends HttpServlet {
         try {
             switch (action) {
                 case "viewLogin": {
-                    session.setAttribute("myUser", null);
+                    session.invalidate();
                     url = "/login.jsp";
                     break;
                 }
@@ -109,6 +109,7 @@ public class Public extends HttpServlet {
                             //if (user == null || !password.equals(user.getPassword())) {
                             request.setAttribute("message", "invalid credentials");
                         } else {
+                            request.changeSessionId();
                             LinkedHashMap<String, Role> userRoles = UserDA.selectUserRoles(user.getUserID());
                             session.setAttribute("myUser", user);
                             session.setAttribute("userRoles", userRoles);

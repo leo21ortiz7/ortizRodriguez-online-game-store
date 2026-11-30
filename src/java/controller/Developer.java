@@ -9,6 +9,7 @@ import business.Tag;
 import business.User;
 import data.GameDA;
 import data.TagDA;
+import data.UserDA;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.math.BigDecimal;
@@ -61,6 +62,53 @@ public class Developer extends HttpServlet {
         User myUser = (User) session.getAttribute("myUser");
 
         ArrayList errors = new ArrayList();
+
+        // Verify that the user is logged in.
+        if (myUser == null) {
+            response.sendRedirect(request.getContextPath()
+                    + "/Public?action=viewLogin");
+            return;
+        }
+
+        try {
+            // Verify developer role.
+            if (!UserDA.hasRole(myUser.getUserID(), "DEVELOPER")) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
+
+            // Verify game ownership if a gameID was supplied.
+            String gameIDParam = request.getParameter("gameID");
+
+            if (gameIDParam != null && !gameIDParam.isBlank()) {
+
+                int gameID;
+
+                try {
+                    gameID = Integer.parseInt(gameIDParam);
+                } catch (NumberFormatException ex) {
+                    response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                    return;
+                }
+
+                Game game = GameDA.selectGame(gameID);
+
+                if (game == null) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                    return;
+                }
+
+                if (game.getUserID() != myUser.getUserID()) {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    return;
+                }
+            }
+
+        } catch (SQLException | NamingException ex) {
+            LOG.log(Level.SEVERE, "*** Authorization Error", ex);
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            return;
+        }
 
         if (action == null) {
             action = "viewDevHome";
@@ -147,6 +195,12 @@ public class Developer extends HttpServlet {
                 try {
                     String imageID = request.getParameter("imageID");
                     String gameID = request.getParameter("gameID");
+
+                    if (!GameDA.galleryImageBelongsToGame(Integer.parseInt(imageID), Integer.parseInt(gameID))) {
+                        response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                        return;
+                    }
+
                     GameDA.deleteGalleryImage(Integer.parseInt(imageID));
                     url = "/Developer?action=viewUpdateGallery&gameID=" + gameID;
                 } catch (SQLException | NamingException ex) {

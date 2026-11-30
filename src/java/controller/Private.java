@@ -95,9 +95,15 @@ public class Private extends HttpServlet {
                 case "viewDev": {
                     url = "/private/developerProfile.jsp";
 
-                    String devID = request.getParameter("devID");
+                    int devID = Integer.parseInt(request.getParameter("devID"));
 
-                    User user = UserDA.selectUser(Integer.parseInt(devID));
+                    User user = UserDA.selectUser(devID);
+
+                    if (user == null || !UserDA.hasRole(devID, "DEVELOPER")) {
+                        errors.add("Developer not found.");
+                        url = "/Public?action=viewCatalog";
+                        break;
+                    }
 
                     LinkedHashMap<Integer, Game> devGames
                             = GameDA.selectGamesByUserID(user.getUserID());
@@ -195,7 +201,7 @@ public class Private extends HttpServlet {
                             filteredList = GameSearch.tagFilterExclusive(devList, tagFilterList);
                         }
                     }
-                    
+
                     session.setAttribute("gameList", filteredList);
                     break;
                 }

@@ -367,5 +367,29 @@ public class UserDA {
         return roles;
 
     }
+    
+    public static boolean hasRole(int userID, String roleName)
+        throws NamingException, SQLException {
+
+    ConnectionPool pool = ConnectionPool.getInstance();
+    Connection connection = pool.getConnection();
+
+    String query
+            = "SELECT 1 FROM user_roles "
+            + "WHERE user_id = ? AND role = ?";
+
+    try (PreparedStatement ps = connection.prepareStatement(query)) {
+
+        ps.setInt(1, userID);
+        ps.setString(2, roleName);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            return rs.next();
+        }
+
+    } finally {
+        pool.freeConnection(connection);
+    }
+}
 
 }
