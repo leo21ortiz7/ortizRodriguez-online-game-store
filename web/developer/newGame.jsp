@@ -9,13 +9,16 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/store.css">
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <title>JSP Page</title>
     </head>
     <body>
-        <h1>${isUpdate ? 'Update Game' : 'Post New Game'}</h1>
+        <aside class="sidebar"><%@include file="../WEB-INF/jspf/nav.jspf" %></aside>
+        <main class="page-content narrow-page">
+        <header class="page-header"><p class="eyebrow">Developer tools</p><h1>${isUpdate ? 'Update Game' : 'Post New Game'}</h1></header>
 
-        <form action="Developer" method="post" enctype="multipart/form-data">
+        <form action="Developer" method="post" enctype="multipart/form-data" class="form-panel game-editor-form">
             <input type="hidden" name="action" value="${isUpdate ? 'updateGame' : 'postNewGame'}">
             <c:if test="${isUpdate}">
                 <input type="hidden" name="gameID" value="${game.getGameID()}">
@@ -71,9 +74,8 @@
             <c:if test="${isUpdate}">
                 <label>Current Image</label>
                 <br>
-                <img src="ImageProcess?imageParam=cover&amp;gameID=${game.getGameID()}"
+                <img class="editor-current-cover" src="ImageProcess?imageParam=cover&amp;gameID=${game.getGameID()}"
                      alt="Cover Image"
-                     style="max-width: 300px;"
                      />
                 <br>
             </c:if>
@@ -126,5 +128,6 @@
             <input type="hidden" name="action" value="viewOwnProfile">
             <input type="submit" value="${isUpdate ? 'Cancel Update' : 'Cancel Post'}">
         </form>
+        </main>
     </body>
 </html>

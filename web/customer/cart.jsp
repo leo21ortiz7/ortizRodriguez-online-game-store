@@ -1,40 +1,29 @@
-<%-- 
-    Document   : cart
-    Created on : Nov 13, 2026, 8:55:57 PM
-    Author     : leo21
---%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html>
     <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>JSP Page</title>
+        <meta charset="UTF-8">
+        <title>Your Cart</title>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/store.css">
     </head>
     <body>
-        <%@include file="../WEB-INF/jspf/nav.jspf" %>
-        <h1>Cart</h1>
-        <table>
-            <c:forEach items="${cartGames}" var="game">
-                <%@include file="../WEB-INF/jspf/catalogGame.jspf" %>
-                <tr>
-                    <td>
-                        <form action="Customer" method="post">
-                            <input type="hidden" name="action" value="removeFromCart">
-                            <input type="hidden" name="gameID" value="${game.value.getGameID()}">
-                            <input type="submit" value="Remove From Cart">
-                        </form>
-                    </td>
-                </tr>
-            </c:forEach>
-        </table>
-
-        <p>Total: <c:out value="${totalPrice}"/></p>
-
-        <form action="Customer" method="post">
-            <input type="hidden" name="action" value="checkoutCart">
-            <input type="submit" value="Checkout Cart">
-        </form>
+        <aside class="sidebar"><%@include file="../WEB-INF/jspf/nav.jspf" %></aside>
+        <main class="page-content">
+            <header class="page-header"><p class="eyebrow">Ready when you are</p><h1>Your Cart</h1></header>
+            <c:set var="showCartRemove" value="true" />
+            <div class="game-grid">
+                <c:forEach items="${cartGames}" var="game">
+                    <%@include file="../WEB-INF/jspf/catalogGame.jspf" %>
+                </c:forEach>
+            </div>
+            <section class="checkout-summary">
+                <p>Total: <strong>$<c:out value="${totalPrice}"/></strong></p>
+                <form action="Customer" method="post">
+                    <input type="hidden" name="action" value="checkoutCart">
+                    <button type="submit" class="button button-accent">Checkout Cart</button>
+                </form>
+            </section>
+        </main>
     </body>
 </html>

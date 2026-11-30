@@ -3,67 +3,43 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>JSP Page</title>
+        <meta charset="UTF-8">
+        <title>Developer Profile</title>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/store.css">
     </head>
     <body>
-        <%@include file="../WEB-INF/jspf/nav.jspf" %>
-        <h1><c:out value="${developer.getUsername()}"/></h1>
-        <a href="<c:url value='Developer?action=viewNewGame'/>" style='background-color: green'>New Game</a>
-        <!--SUMMARY STATS HERE-->
-        <div>
-            <p>
-                <strong>Wishlists: </strong>
-                <c:out value="${devWishlists}"/>
-            </p>
-            <p>
-                <strong>Order: </strong>
-                <c:out value="${devOrders}"/>
-            </p>
-            <p>
-                <strong>Preorders: </strong>
-                <c:out value="${devPreorders}"/>
-            </p>
-        </div>
-        <%@include file="../WEB-INF/jspf/searchBar.jspf" %>
-        <form action="${controller}" method="post">
-            <input type="hidden" name="action" value="multiTagFilter">
-            <%@include file="../WEB-INF/jspf/tagsList.jspf" %>
-            <%@include file="../WEB-INF/jspf/tagOptions.jspf" %>
-            <br>
-            <input type="submit" value="Filter Catalog">
-        </form>
-        <br>
-        <table>
-            <c:forEach items="${gameList}" var="game">
-                <%@include file="../WEB-INF/jspf/catalogGame.jspf" %>
-                
-                <c:if test="${userRoles.containsKey('DEVELOPER') && myUser.isGameCreator(game.value.getUserID())}">
-                    <tr>
-                        <td>
-                            <!--UPDATE-->
-                            <form action="Developer" method="post">
-                                <input type="hidden" name="action" value="viewUpdateGame">
-                                <input type="hidden" name="gameID" value="${game.value.getGameID()}">
-                                <input type="submit" value="Update Game Data">
-                            </form>
+        <aside class="sidebar">
+            <%@include file="../WEB-INF/jspf/nav.jspf" %>
+            <%@include file="../WEB-INF/jspf/searchBar.jspf" %>
+            <form action="${controller}" method="post" class="sidebar-filter-form">
+                <input type="hidden" name="action" value="multiTagFilter">
+                <%@include file="../WEB-INF/jspf/tagsList.jspf" %>
+                <%@include file="../WEB-INF/jspf/tagOptions.jspf" %>
+                <button type="submit">Filter Games</button>
+            </form>
+        </aside>
 
-                            <form action="Developer" method="post">
-                                <input type="hidden" name="action" value="viewUpdateGallery">
-                                <input type="hidden" name="gameID" value="${game.value.getGameID()}">
-                                <input type="submit" value="Update Gallery">
-                            </form>
-
-                            <!--DELETE-->
-                            <form action="Developer" method="post" onsubmit="return confirm('Are you sure you want to delete this game?');">
-                                <input type="hidden" name="action" value="deleteGame">
-                                <input type="hidden" name="gameID" value="${game.value.getGameID()}">
-                                <input type="submit" value="Delete Game">
-                            </form>
-                        </td>
-                    </tr>
+        <main class="page-content">
+            <header class="page-header">
+                <p class="eyebrow">Developer profile</p>
+                <h1><c:out value="${developer.getUsername()}"/></h1>
+                <c:if test="${userRoles.containsKey('DEVELOPER') && myUser.getUserID() == developer.getUserID()}">
+                    <a class="button button-accent" href="<c:url value='Developer?action=viewNewGame'/>">Post a New Game</a>
                 </c:if>
-            </c:forEach>
-        </table>
+            </header>
+
+            <section class="profile-stats">
+                <div><strong><c:out value="${devWishlists}"/></strong><span>Wishlists</span></div>
+                <div><strong><c:out value="${devOrders}"/></strong><span>Orders</span></div>
+                <div><strong><c:out value="${devPreorders}"/></strong><span>Preorders</span></div>
+            </section>
+
+            <c:set var="showDeveloperControls" value="true" />
+            <div class="game-grid">
+                <c:forEach items="${gameList}" var="game">
+                    <%@include file="../WEB-INF/jspf/catalogGame.jspf" %>
+                </c:forEach>
+            </div>
+        </main>
     </body>
 </html>

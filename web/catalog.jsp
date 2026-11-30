@@ -1,42 +1,45 @@
-<%-- 
-    Document   : index
-    Created on : Sep 22, 2026, 2:50:44 PM
-    Author     : leo21
---%>
-
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
     <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>Catalog</title>
+        <meta charset="UTF-8">
+        <title>Game Store | Catalog</title>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/store.css">
     </head>
     <body>
-        <%@include file="WEB-INF/jspf/nav.jspf" %>
-        <h1>Game Store</h1>
-        <%@include file="WEB-INF/jspf/searchBar.jspf" %>
-        <form action="${controller}" method="post">
-            <input type="hidden" name="action" value="multiTagFilter">
-            <%@include file="WEB-INF/jspf/tagsList.jspf" %>
-            <%@include file="WEB-INF/jspf/tagOptions.jspf" %>
-            <br>
-            <input type="submit" value="Filter Catalog">
-        </form>
-        <br>
-        <table>
-            <c:forEach items="${gameList}" var="game">
-                <%@include file="WEB-INF/jspf/catalogGame.jspf" %>
-            </c:forEach>
-        </table>
-        <div>
-            <c:if test="${!errors.isEmpty() || errors != null}">
-                <ul>
-                    <c:forEach items="${errors}" var="error">
-                        <li>${error}</li>
+        <aside class="sidebar">
+            <%@include file="WEB-INF/jspf/nav.jspf" %>
+            <%@include file="WEB-INF/jspf/searchBar.jspf" %>
+            <form action="${controller}" method="post" class="sidebar-filter-form">
+                <input type="hidden" name="action" value="multiTagFilter">
+                <%@include file="WEB-INF/jspf/tagsList.jspf" %>
+                <%@include file="WEB-INF/jspf/tagOptions.jspf" %>
+                <button type="submit">Filter Catalog</button>
+            </form>
+        </aside>
+
+        <main class="page-content">
+            <header class="page-header">
+                <p class="eyebrow">Discover your next favorite</p>
+                <h1>Game Store</h1>
+            </header>
+
+            <div class="game-grid">
+                <c:forEach items="${gameList}" var="game">
+                    <%@include file="WEB-INF/jspf/catalogGame.jspf" %>
+                </c:forEach>
+            </div>
+
+            <c:if test="${errors != null && !errors.isEmpty()}">
+                <div class="errors">
+                    <ul>
+                        <c:forEach items="${errors}" var="error">
+                            <li><c:out value="${error}"/></li>
                         </c:forEach>
-                </ul>
+                    </ul>
+                </div>
             </c:if>
-        </div>
+        </main>
     </body>
 </html>

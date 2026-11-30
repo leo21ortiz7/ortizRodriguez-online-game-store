@@ -9,10 +9,12 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/store.css">
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <title>JSP Page</title>
     </head>
-    <body>
+    <body class="auth-page">
+        <main class="auth-panel">
         <h1>Login</h1>
 
         <form action="Public" method="post" class="login">
@@ -40,9 +42,12 @@
             <input type="submit" value="login">
         </form>
         <br>
+        <div class="auth-links">
         <form action="Public" method="post">
             <input type="hidden" name="action" value="viewRegister">
             <input type="submit" value="Register New User">
         </form>
+        </div>
+        </main>
     </body>
 </html>

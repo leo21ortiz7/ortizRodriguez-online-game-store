@@ -1,41 +1,70 @@
-<%-- any content can be specified here e.g.: --%>
+<%-- Shared game card --%>
 <%@ page pageEncoding="UTF-8" %>
+<article class="game-card">
+    <a class="game-cover-link" href="Private?action=viewGame&amp;gameID=${game.key}">
+        <img class="game-card-cover"
+             src="ImageProcess?imageParam=cover&amp;gameID=${game.key}"
+             alt="Cover for ${game.value.getGameTitle()}">
+    </a>
 
-<tr>
-    <td>
-        <a href="Private?action=viewGame&amp;gameID=${game.key}">
-            <img src="ImageProcess?imageParam=cover&amp;gameID=${game.key}"
-                 width="150"
-                 height="200"
-                 alt="View game">
-        </a>
-    </td>
-</tr>
+    <div class="game-card-body">
+        <h2 class="game-card-title">
+            <a href="Private?action=viewGame&amp;gameID=<c:out value='${game.key}'/>">
+                <c:out value="${game.value.getGameTitle()}"/>
+            </a>
+        </h2>
+        <p class="game-card-developer">
+            by <a href="Private?action=viewDev&amp;devID=<c:out value='${game.value.getUser().getUserID()}'/>">
+                <c:out value="${game.value.getUser().getUsername()}"/>
+            </a>
+        </p>
+        <p class="game-card-price">$<c:out value="${game.value.getGamePrice()}"/></p>
 
-<tr><td><a href="Private?action=viewGame&amp;gameID=<c:out value='${game.key}'/>">${game.value.getGameTitle()}</a> | 
-        <a href="Private?action=viewDev&amp;devID=<c:out value='${game.value.getUser().getUserID()}'/>">${game.value.getUser().getUsername()}</a></td></tr>
+        <c:if test="${showGameStats != false}">
+            <div class="game-card-stats">
+                <span>Wishlists: <c:out value="${game.value.getWishlistCount()}"/></span>
+                <span>${game.value.isReleased() ? 'Orders' : 'Preorders'}: <c:out value="${game.value.getOrderCount()}"/></span>
+            </div>
+        </c:if>
 
-<tr><td>$${game.value.getGamePrice()}</td></tr>
+        <c:if test="${!game.value.getGameTags().isEmpty() && showTags != false}">
+            <div class="game-card-tags">
+                <c:forEach items="${game.value.getGameTags()}" var="tag">
+                    <form action="${controller}" method="post" class="game-tag-form">
+                        <input type="hidden" name="action" value="singleTagFilter">
+                        <input type="hidden" name="tagID" value="${tag.key}">
+                        <button type="submit" class="game-tag-chip"><c:out value="${tag.value.getTagName()}"/></button>
+                    </form>
+                </c:forEach>
+            </div>
+        </c:if>
 
-<c:if test="${showGameStats != false}">
-    <tr>
-        <td>
-            Wishlists: ${game.value.getWishlistCount()} | 
-            ${game.value.isReleased() ? 'Orders' : 'Preorders'}: ${game.value.getOrderCount()}
-        </td>
-    </tr>
-</c:if>
+        <c:if test="${showCartRemove}">
+            <form action="Customer" method="post" class="card-actions">
+                <input type="hidden" name="action" value="removeFromCart">
+                <input type="hidden" name="gameID" value="${game.value.getGameID()}">
+                <button type="submit" class="button button-danger">Remove From Cart</button>
+            </form>
+        </c:if>
 
-<c:if test="${!game.value.getGameTags().isEmpty() && showTags != false}">
-    <tr>
-        <td>
-            <c:forEach items="${game.value.getGameTags()}" var="tag">
-                <form action="${controller}" method="post">
-                    <input type="hidden" name="action" value="singleTagFilter">
-                    <input type="hidden" name="tagID" value="${tag.key}">
-                    <input type="submit" value="${tag.value.getTagName()}">
+        <c:if test="${showDeveloperControls && userRoles.containsKey('DEVELOPER') && myUser.isGameCreator(game.value.getUserID())}">
+            <div class="card-actions card-actions-stack">
+                <form action="Developer" method="post">
+                    <input type="hidden" name="action" value="viewUpdateGame">
+                    <input type="hidden" name="gameID" value="${game.value.getGameID()}">
+                    <button type="submit">Update Game Data</button>
                 </form>
-            </c:forEach>
-        </td>
-    </tr>
-</c:if>
+                <form action="Developer" method="post">
+                    <input type="hidden" name="action" value="viewUpdateGallery">
+                    <input type="hidden" name="gameID" value="${game.value.getGameID()}">
+                    <button type="submit">Update Gallery</button>
+                </form>
+                <form action="Developer" method="post" onsubmit="return confirm('Are you sure you want to delete this game?');">
+                    <input type="hidden" name="action" value="deleteGame">
+                    <input type="hidden" name="gameID" value="${game.value.getGameID()}">
+                    <button type="submit" class="button button-danger">Delete Game</button>
+                </form>
+            </div>
+        </c:if>
+    </div>
+</article>

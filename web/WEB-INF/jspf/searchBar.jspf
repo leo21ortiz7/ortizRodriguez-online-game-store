@@ -1,13 +1,13 @@
-<%-- any content can be specified here e.g.: --%>
+<%-- Shared catalog/developer search --%>
 <%@ page pageEncoding="UTF-8" %>
-<div>
+<section class="sidebar-search">
     <h3>Search</h3>
     <form action="${controller}" method="post">
         <input type="hidden" name="action" value="search">
-        <lable for="gameTerm">Game:</lable>
-        <input type="text" id="gameTerm" name="gameTerm" value="${gameTerm}">
-        <lable for="devTerm" ${hideDevTerm ? 'hidden' : ''}>Developer:</lable>
-        <input type="${hideDevTerm ? 'hidden' : 'text'}" id="devTerm" name="devTerm" value="${devTerm}">
-        <input type="submit" value="Search" hidden>
+        <label for="gameTerm">Game</label>
+        <input type="text" id="gameTerm" name="gameTerm" value="${gameTerm}" placeholder="Search games">
+        <label for="devTerm" ${hideDevTerm ? 'hidden' : ''}>Developer</label>
+        <input type="${hideDevTerm ? 'hidden' : 'text'}" id="devTerm" name="devTerm" value="${devTerm}" placeholder="Search developers">
+        <input type="submit" value="Search">
     </form>
-</div>
+</section>

@@ -1,8 +1,7 @@
-<%-- any content can be specified here e.g.: --%>
 <%@ page pageEncoding="UTF-8" %>
-<div>
-    <lable for="inclusve">Inclusive</lable>
+<div class="tag-options">
+    <label for="inclusive">Inclusive</label>
     <input type="radio" id="inclusive" name="filterRestriction" value="inclusive">
-    <lable for="exclusive">Exclusive</lable>
+    <label for="exclusive">Exclusive</label>
     <input type="radio" id="exclusive" name="filterRestriction" value="exclusive">
 </div>

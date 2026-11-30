@@ -9,33 +9,37 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/store.css">
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <title>JSP Page</title>
     </head>
     <body>
+        <aside class="sidebar"><%@include file="../WEB-INF/jspf/nav.jspf" %></aside>
+        <main class="page-content narrow-page">
+        <header class="page-header"><p class="eyebrow">Developer tools</p><h1>Manage Gallery</h1></header>
+        <section class="gallery-admin-grid">
         <c:choose>
             <c:when test="${galleryImages.isEmpty()}">
                 <p>No gallery images</p>
             </c:when>
             <c:otherwise>
                 <c:forEach items="${galleryImages}" var="image" varStatus="status">
-                    <img
+                    <div class="gallery-admin-item">
+                    <img class="gallery-admin-image"
                         src="ImageProcess?imageParam=gallery&amp;imageID=${image.key}"
-                        alt="Gallery image ${status.count}"
-                        style="width: 150px; margin: 5px;"
-                        />
+                        alt="Gallery image ${status.count}">
                     <form action="Developer" method="post">
                         <input type="hidden" name="action" value="deleteGalleryImage">
                         <input type="hidden" name="imageID" value="${image.key}">
                         <input type="hidden" name="gameID" value="${gameID}">
-                        <input type="submit" value="Delete">
+                        <button type="submit" class="button button-danger">Delete</button>
                     </form>
+                    </div>
                 </c:forEach>
             </c:otherwise>
         </c:choose>
-        <br>
-
-        <form action="Developer" method="post" enctype="multipart/form-data">
+        </section>
+        <form action="Developer" method="post" enctype="multipart/form-data" class="form-panel">
             <input type="hidden" name="action" value="addGalleryImages">
             <input type="hidden" name="gameID" value="${gameID}">
             <label for="galleryImages">Add Gallery Images:</label>
@@ -44,13 +48,14 @@
                    name="galleryImages"
                    accept="image/jpeg,image/png"
                    multiple>
-            <input type="submit" value="Add">
+            <button type="submit" class="button button-accent">Add Images</button>
         </form>
         <br>
         
         <form action="Developer" method="post">
             <input type="hidden" name="action" value="viewOwnProfile">
-            <input type="submit" value="Done">
+            <button type="submit">Done</button>
         </form>
+        </main>
     </body>
 </html>
