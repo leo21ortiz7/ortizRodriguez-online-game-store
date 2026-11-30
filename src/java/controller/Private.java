@@ -60,6 +60,27 @@ public class Private extends HttpServlet {
 
         ArrayList errors = new ArrayList();
 
+        // Verify that the user is logged in.
+        if (myUser == null) {
+            response.sendRedirect(request.getContextPath()
+                    + "/Public?action=viewLogin");
+            return;
+        }
+
+        try {
+            // Verify customer role.
+            if (!UserDA.hasRole(myUser.getUserID(), "CUSTOMER")
+                    && !UserDA.hasRole(myUser.getUserID(), "DEVELOPER")) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
+
+        } catch (SQLException | NamingException ex) {
+            LOG.log(Level.SEVERE, "*** Authorization Error", ex);
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            return;
+        }
+
         if (action == null) {
             action = "viewLogin";
         }
