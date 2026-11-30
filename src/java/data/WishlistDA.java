@@ -202,7 +202,7 @@ public class WishlistDA {
                     rs.getString("game_filepath")
             );
 
-            games.put(wishlistID, game);
+            games.put(game.getGameID(), game);
         }
 
         rs.close();

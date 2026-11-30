@@ -98,6 +98,59 @@ public class Customer extends HttpServlet {
                     break;
                 }
 
+                case "viewWishlist": {
+                    LinkedHashMap<Integer, Game> wishlistGames
+                            = WishlistDA.selectAllWishlistGames(myUser.getUserID());
+
+                    request.setAttribute("wishlistGames", wishlistGames);
+
+                    // Display wishlist-specific buttons.
+                    request.setAttribute("showWishlistRemove", true);
+                    request.setAttribute("showAddToCart", true);
+
+                    for (Game game : wishlistGames.values()) {
+                        boolean inCart = CartDA.exists(
+                                myUser.getUserID(), game.getGameID());
+
+                        request.setAttribute("inCart_" + game.getGameID(), inCart);
+                    }
+
+                    // Wishlist tags should not trigger filtering.
+                    request.setAttribute("enableTagFiltering", false);
+
+                    url = "/customer/wishlist.jsp";
+                    break;
+                }
+
+                case "removeFromWishlist": {
+                    try {
+                        int gameID = Integer.parseInt(request.getParameter("gameID"));
+
+                        WishlistDA.deleteWishlistGame(gameID, myUser.getUserID());
+
+                        request.setAttribute("successMessage", "Game removed from wishlist.");
+
+                    } catch (NumberFormatException ex) {
+                        errors.add("Invalid game ID.");
+
+                    } catch (SQLException | NamingException ex) {
+                        LOG.log(Level.SEVERE, "Error removing game from wishlist.", ex);
+                        errors.add("Unable to remove game from wishlist.");
+                    }
+
+                    // Refresh wishlist after removal.
+                    LinkedHashMap<Integer, Game> wishlistGames
+                            = WishlistDA.selectAllWishlistGames(myUser.getUserID());
+
+                    request.setAttribute("wishlistGames", wishlistGames);
+                    request.setAttribute("showWishlistRemove", true);
+                    request.setAttribute("showAddToCart", true);
+                    request.setAttribute("enableTagFiltering", false);
+
+                    url = "/customer/wishlist.jsp";
+                    break;
+                }
+
                 case "viewCart": {
                     LinkedHashMap<Integer, Game> cartGames = CartDA.selectUserCartGames(myUser.getUserID());
 
@@ -115,7 +168,7 @@ public class Customer extends HttpServlet {
                     url = "/customer/cart.jsp";
                     break;
                 }
-                
+
                 case "removeFromCart": {
                     String gameID = request.getParameter("gameID");
                     CartDA.deleteCartGame(Integer.parseInt(gameID), myUser.getUserID());

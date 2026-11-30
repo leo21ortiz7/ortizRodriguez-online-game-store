@@ -82,5 +82,30 @@
                 </form>
             </div>
         </c:if>
+
+        <c:if test="${showWishlistRemove}">
+            <form action="Customer" method="post">
+                <input type="hidden" name="action" value="removeFromWishlist">
+                <input type="hidden" name="gameID" value="${game.value.gameID}">
+                <button type="submit" class="button button-secondary">
+                    Remove from Wishlist
+                </button>
+            </form>
+        </c:if>
+
+        <c:if test="${showAddToCart && !requestScope['inCart_'.concat(game.value.gameID)]}">
+            <form action="Customer"
+                  method="post" class="async-form">
+
+                <input type="hidden" name="action" value="addToCartAsync">
+                <input type="hidden" name="gameID" value="${game.value.gameID}">
+
+                <button type="submit" class="button button-accent">
+                    Add to Cart
+                </button>
+
+                <p class="action-message"></p>
+            </form>
+        </c:if>
     </div>
 </article>

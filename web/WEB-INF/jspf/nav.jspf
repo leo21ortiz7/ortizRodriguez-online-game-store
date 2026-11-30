@@ -6,6 +6,7 @@
 
     <c:if test="${userRoles.containsKey('CUSTOMER')}">
         <a href="<c:url value='Customer?action=viewCart'/>">Cart</a>
+        <a href="<c:url value='Customer?action=viewWishlist'/>">Wishlist</a>
         <a href="<c:url value='Customer?action=viewLibrary'/>">Library</a>
     </c:if>
 
