@@ -245,14 +245,7 @@ public class Developer extends HttpServlet {
                         url = "/Private";
                         break;
                     }
-
-                    // Verify ownership
-                    if (existingGame.getUserID() != myUser.getUserID()) {
-                        errors.add("You are not authorized to update this game.");
-                        url = "/Private";
-                        break;
-                    }
-
+                    
                     /*
                      * Game Information
                      */
