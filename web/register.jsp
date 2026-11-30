@@ -37,15 +37,8 @@
                     <option value="CUSTOMER">Gamer</option>
                 </select>
             </div>
-            <c:if test="${!errors.isEmpty()}">
-                <div class="errors">
-                    <ul>
-                        <c:forEach items="${errors}" var="error">
-                            <li>${error}</li>
-                            </c:forEach>
-                    </ul>
-                </div>
-            </c:if>
+            
+            <%@include file="WEB-INF/jspf/errorList.jspf" %>
 
             <input type="submit" value="Register">
         </form>

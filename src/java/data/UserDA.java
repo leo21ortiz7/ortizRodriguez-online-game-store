@@ -9,6 +9,7 @@ import business.User;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -20,28 +21,66 @@ import javax.naming.NamingException;
  */
 public class UserDA {
 
-    public static int insertUser(User user) throws NamingException, SQLException {
+    public static int insertUser(User user)
+            throws NamingException, SQLException {
+
         ConnectionPool pool = ConnectionPool.getInstance();
         Connection connection = pool.getConnection();
-        PreparedStatement ps = null;
 
         String query
                 = "INSERT INTO users (username, email, password) "
                 + "VALUES (?, ?, ?)";
 
-        ps = connection.prepareStatement(query);
+        try (PreparedStatement ps = connection.prepareStatement(
+                query, Statement.RETURN_GENERATED_KEYS)) {
 
-        ps.setString(1, user.getUsername());
-        ps.setString(2, user.getEmail());
-        ps.setString(3, user.getPassword());
+            ps.setString(1, user.getUsername());
+            ps.setString(2, user.getEmail());
+            ps.setString(3, user.getPassword());
 
-        int rows = ps.executeUpdate();
+            ps.executeUpdate();
 
-        ps.close();
-        pool.freeConnection(connection);
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    int generatedID = rs.getInt(1);
+                    user.setUserID(generatedID);
+                    return generatedID;
+                }
+            }
 
-        return rows;
+        } finally {
+            pool.freeConnection(connection);
+        }
 
+        return 0;
+    }
+
+    public static int insertUser(Connection connection, User user)
+            throws SQLException {
+
+        String query
+                = "INSERT INTO users (username, email, password) "
+                + "VALUES (?, ?, ?)";
+
+        try (PreparedStatement ps = connection.prepareStatement(
+                query, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, user.getUsername());
+            ps.setString(2, user.getEmail());
+            ps.setString(3, user.getPassword());
+
+            ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    int generatedID = rs.getInt(1);
+                    user.setUserID(generatedID);
+                    return generatedID;
+                }
+            }
+        }
+
+        return 0;
     }
 
     public static int updateUser(User oldUser, String newUsername, String newEmail, String newPassword) throws NamingException, SQLException {
@@ -144,8 +183,8 @@ public class UserDA {
 
         return user;
     }
-    
-    public static User selectUser(String username) throws NamingException, SQLException {
+
+    public static User selectUserByUsername(String username) throws NamingException, SQLException {
         ConnectionPool pool = ConnectionPool.getInstance();
         Connection connection = pool.getConnection();
         PreparedStatement ps = null;
@@ -174,6 +213,38 @@ public class UserDA {
         return user;
     }
 
+    public static User selectUserByEmail(String email)
+            throws NamingException, SQLException {
+
+        ConnectionPool pool = ConnectionPool.getInstance();
+        Connection connection = pool.getConnection();
+        User user = null;
+
+        String query
+                = "SELECT * FROM users "
+                + "WHERE email = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+
+            ps.setString(1, email);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    user = new User();
+                    user.setUserID(rs.getInt("user_id"));
+                    user.setUsername(rs.getString("username"));
+                    user.setEmail(rs.getString("email"));
+                    user.setPassword(rs.getString("password"));
+                }
+            }
+
+        } finally {
+            pool.freeConnection(connection);
+        }
+
+        return user;
+    }
+
     // Roles
     public static int insertRole(Role role) throws NamingException, SQLException {
         ConnectionPool pool = ConnectionPool.getInstance();
@@ -196,6 +267,22 @@ public class UserDA {
 
         return rows;
 
+    }
+
+    public static int insertRole(Connection connection, Role role)
+            throws SQLException {
+
+        String query
+                = "INSERT INTO user_roles (user_id, role) "
+                + "VALUES (?, ?)";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+
+            ps.setInt(1, role.getUserID());
+            ps.setString(2, role.getRoleName());
+
+            return ps.executeUpdate();
+        }
     }
 
     public static int deleteRole(int roleID)

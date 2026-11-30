@@ -10,9 +10,11 @@ import business.Tag;
 import business.User;
 import data.GameDA;
 import data.TagDA;
+import data.TransactionDA;
 import data.UserDA;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -24,6 +26,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import org.apache.catalina.realm.SecretKeyCredentialHandler;
 import util.GameSearch;
 
 /**
@@ -91,21 +94,34 @@ public class Public extends HttpServlet {
                     String username = request.getParameter("username");
                     String password = request.getParameter("password");
 
-                    User user = UserDA.selectUser(username);
+                    User user = UserDA.selectUserByUsername(username);
 
-                    if (user == null || !password.equals(user.getPassword())) {
-                        request.setAttribute("message", "invalid credentials");
-                    } else {
-                        LinkedHashMap<String, Role> userRoles = UserDA.selectUserRoles(user.getUserID());
-                        session.setAttribute("myUser", user);
-                        session.setAttribute("userRoles", userRoles);
-                        session.setAttribute("catalog", GameDA.selectAllGames());
-                        request.setAttribute("message", "Successfull Login!");
+                    // Initialize credential handler
+                    SecretKeyCredentialHandler chv;
+                    try {
+                        chv = new SecretKeyCredentialHandler();
+                        chv.setAlgorithm("PBKDF2WithHmacSHA256");
+                        chv.setKeyLength(256);
+                        chv.setSaltLength(16);
+                        chv.setIterations(4096);
 
-                        url = "/Public?action=viewCatalog";
+                        if (user == null || !chv.matches(password, user.getPassword())) {
+                            //if (user == null || !password.equals(user.getPassword())) {
+                            request.setAttribute("message", "invalid credentials");
+                        } else {
+                            LinkedHashMap<String, Role> userRoles = UserDA.selectUserRoles(user.getUserID());
+                            session.setAttribute("myUser", user);
+                            session.setAttribute("userRoles", userRoles);
+                            session.setAttribute("catalog", GameDA.selectAllGames());
+                            request.setAttribute("message", "Successfull Login!");
 
+                            url = "/Public?action=viewCatalog";
+
+                        }
+                    } catch (NoSuchAlgorithmException ex) {
+                        Logger.getLogger(Public.class.getName()).log(Level.SEVERE, null, ex);
                     }
-
+                    
                     break;
                 }
 
@@ -117,20 +133,111 @@ public class Public extends HttpServlet {
                     String password = request.getParameter("password");
                     String role = request.getParameter("role");
 
-                    User user = new User(username, email, password);
+                    // Validate username
+                    int usernameErrors = 0;
 
-                    UserDA.insertUser(user);
-                    user = UserDA.selectUser(user.getUsername());
+                    if (username == null || username.trim().isEmpty()) {
+                        errors.add("Username is required.");
+                        usernameErrors++;
+                    } else {
+                        username = username.trim();
 
-                    Role userRole = new Role(user.getUserID(), role);
-                    UserDA.insertRole(userRole);
+                        if (username.length() < 4 || username.length() > 20) {
+                            errors.add("Username must be between 4-20 characters inclusive.");
+                            usernameErrors++;
+                        }
+
+                        if (UserDA.selectUserByUsername(username) != null) {
+                            errors.add("Username is already in the database.");
+                            usernameErrors++;
+                        }
+                    }
+
+                    if (usernameErrors == 0) {
+                        request.setAttribute("username", username);
+                    }
+
+                    // Validate email
+                    ArrayList<String> emailErrors = User.validateEmail(email);
+
+                    errors.addAll(emailErrors);
+
+                    if (emailErrors.isEmpty()) {
+                        email = email.trim();
+
+                        if (UserDA.selectUserByEmail(email) != null) {
+                            errors.add("Email is already in the database.");
+                        } else {
+                            request.setAttribute("email", email);
+                        }
+                    }
+
+                    // Validate password
+                    ArrayList<String> passwordErrors = User.validatePassword(password);
+
+                    errors.addAll(passwordErrors);
+
+                    // Validate role
+                    if (role == null
+                            || (!role.equals("DEVELOPER") && !role.equals("CUSTOMER"))) {
+                        errors.add("Please select a valid account type.");
+                    } else {
+                        request.setAttribute("role", role);
+                    }
+
+                    // Register user if there are no validation errors
+                    if (errors.isEmpty()) {
+                        try {
+                            SecretKeyCredentialHandler ch = new SecretKeyCredentialHandler();
+                            ch.setAlgorithm("PBKDF2WithHmacSHA256");
+                            ch.setKeyLength(256);
+                            ch.setSaltLength(16);
+                            ch.setIterations(4096);
+
+                            String hash = ch.mutate(password);
+
+                            User user = new User(username, email, hash);
+
+                            int userID = TransactionDA.transaction(connection -> {
+
+                                int generatedID = UserDA.insertUser(connection, user);
+
+                                if (generatedID <= 0) {
+                                    throw new SQLException("Unable to retrieve generated user ID.");
+                                }
+
+                                Role userRole = new Role(generatedID, role);
+
+                                int roleRows = UserDA.insertRole(connection, userRole);
+
+                                if (roleRows != 1) {
+                                    throw new SQLException("Unable to assign role to user.");
+                                }
+                                return generatedID;
+                            });
+
+                            if (userID > 0) {
+                                url = "/login.jsp";
+                            } else {
+                                errors.add("Unable to register user. Please try again.");
+                            }
+
+                        } catch (Exception ex) {
+                            LOG.log(Level.SEVERE, null, ex);
+                            errors.add("An error occurred while creating your account.");
+                        }
+                    }
+
+                    if (!errors.isEmpty()) {
+                        request.setAttribute("errors", errors);
+                    }
 
                     break;
                 }
 
                 case "search": {
                     url = "/catalog.jsp";
-                    
+
                     LinkedHashMap<Integer, Game> catalog = new LinkedHashMap<>();
                     catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
 
@@ -143,7 +250,6 @@ public class Public extends HttpServlet {
                     session.setAttribute("devTerm", devTerm);
                     //session.setAttribute("catalog", searchedCatalog);
                     session.setAttribute("gameList", searchedCatalog);
-                    
 
                     break;
                 }
@@ -173,11 +279,11 @@ public class Public extends HttpServlet {
                     LinkedHashMap<Integer, Game> catalog = new LinkedHashMap();
                     LinkedHashMap<Integer, Game> filteredCatalog = new LinkedHashMap<>();
                     LinkedHashMap<Integer, Tag> tagFilterList = new LinkedHashMap<>();
-                    
+
                     catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
-                    
+
                     String[] selectedTags = request.getParameterValues("tags");
-                    
+
                     String restriction = request.getParameter("filterRestriction");
 
                     if (selectedTags != null) {
@@ -185,16 +291,16 @@ public class Public extends HttpServlet {
                             Tag tag = TagDA.selectTag(Integer.parseInt(tagID));
                             tagFilterList.put(tag.getTagID(), tag);
                         }
-                        
+
                         if (restriction == null || restriction.equals("inclusive")) {
                             filteredCatalog = GameSearch.tagFilterInclusive(catalog, tagFilterList);
                         } else {
                             filteredCatalog = GameSearch.tagFilterExclusive(catalog, tagFilterList);
                         }
-                        
+
                         session.setAttribute("gameList", filteredCatalog);
                     }
-                    
+
                     break;
                 }
 
