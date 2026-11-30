@@ -10,6 +10,9 @@
     <body>
         <aside class="sidebar"><%@include file="../WEB-INF/jspf/nav.jspf" %></aside>
         <main class="page-content">
+            
+            <%@include file="../WEB-INF/jspf/errorList.jspf" %>
+            
             <header class="page-header"><p class="eyebrow">Your collection</p><h1>Library</h1></header>
             <div class="game-grid">
                 <c:forEach items="${libraryGames}" var="game">

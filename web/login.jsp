@@ -13,6 +13,7 @@
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <title>JSP Page</title>
     </head>
+    
     <body class="auth-page">
         <main class="auth-panel">
         <h1>Login</h1>
@@ -27,18 +28,9 @@
                 <label>Password: </label>
                 <input type="text" name="password">
             </div>
-            <div class="errors">
-                ${message}
-            </div>
-            <c:if test="${!errors.isEmpty()}">
-                <div class="errors">
-                    <ul>
-                        <c:forEach items="${errors}" var="error">
-                            <li>${error}</li>
-                        </c:forEach>
-                    </ul>
-                </div>
-            </c:if>
+            
+            <%@include file="WEB-INF/jspf/errorList.jspf" %>
+                        
             <input type="submit" value="login">
         </form>
         <br>

@@ -20,6 +20,9 @@
         </aside>
 
         <main class="page-content">
+            
+            <%@include file="../WEB-INF/jspf/errorList.jspf" %>
+            
             <header class="page-header">
                 <p class="eyebrow">Developer profile</p>
                 <h1><c:out value="${developer.getUsername()}"/></h1>

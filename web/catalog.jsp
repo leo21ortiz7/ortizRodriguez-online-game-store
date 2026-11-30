@@ -18,8 +18,11 @@
                 <button type="submit">Filter Catalog</button>
             </form>
         </aside>
-
+                
         <main class="page-content">
+            
+            <%@include file="WEB-INF/jspf/errorList.jspf" %>
+            
             <header class="page-header">
                 <p class="eyebrow">Discover your next favorite</p>
                 <h1>Game Store</h1>
@@ -30,16 +33,6 @@
                     <%@include file="WEB-INF/jspf/catalogGame.jspf" %>
                 </c:forEach>
             </div>
-
-            <c:if test="${errors != null && !errors.isEmpty()}">
-                <div class="errors">
-                    <ul>
-                        <c:forEach items="${errors}" var="error">
-                            <li><c:out value="${error}"/></li>
-                        </c:forEach>
-                    </ul>
-                </div>
-            </c:if>
         </main>
     </body>
 </html>

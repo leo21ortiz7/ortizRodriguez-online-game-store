@@ -10,6 +10,9 @@
     <body>
         <aside class="sidebar"><%@include file="../WEB-INF/jspf/nav.jspf" %></aside>
         <main class="page-content">
+            
+            <%@include file="../WEB-INF/jspf/errorList.jspf" %>
+            
             <header class="page-header"><p class="eyebrow">Ready when you are</p><h1>Your Cart</h1></header>
             <c:set var="showCartRemove" value="true" />
             <div class="game-grid">

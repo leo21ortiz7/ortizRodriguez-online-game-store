@@ -106,15 +106,13 @@ public class Public extends HttpServlet {
                         chv.setIterations(4096);
 
                         if (user == null || !chv.matches(password, user.getPassword())) {
-                            //if (user == null || !password.equals(user.getPassword())) {
-                            request.setAttribute("message", "invalid credentials");
+                            errors.add("Invalid credentials");
                         } else {
                             request.changeSessionId();
                             LinkedHashMap<String, Role> userRoles = UserDA.selectUserRoles(user.getUserID());
                             session.setAttribute("myUser", user);
                             session.setAttribute("userRoles", userRoles);
                             session.setAttribute("catalog", GameDA.selectAllGames());
-                            request.setAttribute("message", "Successfull Login!");
 
                             url = "/Public?action=viewCatalog";
 
@@ -227,10 +225,6 @@ public class Public extends HttpServlet {
                             LOG.log(Level.SEVERE, null, ex);
                             errors.add("An error occurred while creating your account.");
                         }
-                    }
-
-                    if (!errors.isEmpty()) {
-                        request.setAttribute("errors", errors);
                     }
 
                     break;

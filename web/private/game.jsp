@@ -10,6 +10,9 @@
     <body>
         <aside class="sidebar"><%@include file="../WEB-INF/jspf/nav.jspf" %></aside>
         <main class="page-content game-detail-page">
+            
+            <%@include file="../WEB-INF/jspf/errorList.jspf" %>
+            
             <header class="page-header">
                 <p class="eyebrow">Game details</p>
                 <h1><c:out value="${game.getGameTitle()}"/></h1>

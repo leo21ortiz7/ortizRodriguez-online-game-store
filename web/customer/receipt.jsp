@@ -10,6 +10,9 @@
     <body>
         <aside class="sidebar"><%@include file="../WEB-INF/jspf/nav.jspf" %></aside>
         <main class="page-content narrow-page">
+            
+            <%@include file="../WEB-INF/jspf/errorList.jspf" %>
+            
             <header class="page-header"><p class="eyebrow">Thank you for your purchase</p><h1>Receipt</h1></header>
             <section class="form-panel receipt-panel">
                 <p><strong>Order ID:</strong> <c:out value="${orderID}"/></p>
