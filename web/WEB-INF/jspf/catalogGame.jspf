@@ -30,11 +30,27 @@
         <c:if test="${!game.value.getGameTags().isEmpty() && showTags != false}">
             <div class="game-card-tags">
                 <c:forEach items="${game.value.getGameTags()}" var="tag">
-                    <form action="${controller}" method="post" class="game-tag-form">
-                        <input type="hidden" name="action" value="singleTagFilter">
-                        <input type="hidden" name="tagID" value="${tag.key}">
-                        <button type="submit" class="game-tag-chip"><c:out value="${tag.value.getTagName()}"/></button>
-                    </form>
+
+                    <c:choose>
+                        <%-- Tags are clickable when filtering is enabled --%>
+                        <c:when test="${disableTagFiltering}">
+                            <span class="game-tag-chip">
+                                <c:out value="${tag.value.getTagName()}"/>
+                            </span>
+                        </c:when>
+
+                        <%-- Tags are displayed without an action --%>
+                        <c:otherwise>
+                            <form action="${controller}" method="post" class="game-tag-form">
+                                <input type="hidden" name="action" value="singleTagFilter">
+                                <input type="hidden" name="tagID" value="${tag.key}">
+                                <button type="submit" class="game-tag-chip">
+                                    <c:out value="${tag.value.getTagName()}"/>
+                                </button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
+
                 </c:forEach>
             </div>
         </c:if>

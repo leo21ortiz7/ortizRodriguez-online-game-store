@@ -93,6 +93,7 @@ public class Customer extends HttpServlet {
                     LinkedHashMap<Integer, Game> libraryGames = LibraryDA.selectLibrary(myUser.getUserID());
                     session.setAttribute("libraryGames", libraryGames);
                     request.setAttribute("showGameStats", false);
+                    request.setAttribute("disableTagFiltering", true);
                     url = "/customer/library.jsp";
                     break;
                 }
@@ -114,7 +115,7 @@ public class Customer extends HttpServlet {
                     url = "/customer/cart.jsp";
                     break;
                 }
-
+                
                 case "removeFromCart": {
                     String gameID = request.getParameter("gameID");
                     CartDA.deleteCartGame(Integer.parseInt(gameID), myUser.getUserID());
