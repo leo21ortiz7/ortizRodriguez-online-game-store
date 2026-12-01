@@ -26,7 +26,7 @@
             </div>
             <div class="input_container">
                 <label>Password: </label>
-                <input type="text" name="password">
+                <input type="password" name="password">
             </div>
             
             <%@include file="WEB-INF/jspf/errorList.jspf" %>

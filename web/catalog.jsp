@@ -4,7 +4,7 @@
 <html>
     <head>
         <meta charset="UTF-8">
-        <title>Game Store | Catalog</title>
+        <title>Emporium | Catalog</title>
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/store.css">
     </head>
     <body>
@@ -25,7 +25,7 @@
             
             <header class="page-header">
                 <p class="eyebrow">Discover your next favorite</p>
-                <h1>Game Store</h1>
+                <h1>Emporium</h1>
             </header>
 
             <div class="game-grid">

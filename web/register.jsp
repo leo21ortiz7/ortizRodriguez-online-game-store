@@ -29,7 +29,7 @@
             </div>
             <div class="input_container">
                 <label>Password: </label>
-                <input type="text" name="password" value="${password}">
+                <input type="password" name="password" value="${password}">
             </div>
             <div class="input_container">
                 <label for="role">Account Type:</label>
