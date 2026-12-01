@@ -253,7 +253,7 @@ public class Public extends HttpServlet {
                     url = "/catalog.jsp";
 
                     LinkedHashMap<Integer, Game> catalog = new LinkedHashMap<>();
-                    catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
+                    catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("gameList");
 
                     // Filter method takes list of tags
                     LinkedHashMap<Integer, Tag> tagFilterList = new LinkedHashMap<>();
@@ -263,7 +263,7 @@ public class Public extends HttpServlet {
                     LinkedHashMap<Integer, Game> searchedCatalog = GameSearch.tagFilterExclusive(catalog, tagFilterList);
 
                     //session.setAttribute("catalog", searchedCatalog);
-                    session.setAttribute("gameList", searchedCatalog);
+                    request.setAttribute("gameList", searchedCatalog);
 
                     break;
                 }
@@ -275,7 +275,7 @@ public class Public extends HttpServlet {
                     LinkedHashMap<Integer, Game> filteredCatalog = new LinkedHashMap<>();
                     LinkedHashMap<Integer, Tag> tagFilterList = new LinkedHashMap<>();
 
-                    catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("catalog");
+                    catalog = (LinkedHashMap<Integer, Game>) session.getAttribute("gameList");
 
                     String[] selectedTags = request.getParameterValues("tags");
 
@@ -293,7 +293,7 @@ public class Public extends HttpServlet {
                             filteredCatalog = GameSearch.tagFilterExclusive(catalog, tagFilterList);
                         }
 
-                        session.setAttribute("gameList", filteredCatalog);
+                        request.setAttribute("gameList", filteredCatalog);
                     }
 
                     break;

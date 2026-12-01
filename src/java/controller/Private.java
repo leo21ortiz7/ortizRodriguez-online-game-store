@@ -149,9 +149,9 @@ public class Private extends HttpServlet {
                     session.setAttribute("gameList", devGames);
                     session.setAttribute("gameTerm", "");
                     session.setAttribute("devTerm", user.getUsername());
-                    request.setAttribute("devWishlists", devWishlists);
-                    request.setAttribute("devOrders", devOrders);
-                    request.setAttribute("devPreorders", devPreorders);
+                    session.setAttribute("devWishlists", devWishlists);
+                    session.setAttribute("devOrders", devOrders);
+                    session.setAttribute("devPreorders", devPreorders);
 
                     break;
                 }

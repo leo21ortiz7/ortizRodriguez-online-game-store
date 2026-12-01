@@ -27,7 +27,7 @@ public final class GameSearch {
 
         for (Game game : gameList.values()) {
             if (lowerGameTerm.isBlank() && lowerDevTerm.isBlank()) {
-                newList = GameDA.selectAllGames();
+                newList = gameList;
 
             } else if (lowerGameTerm.isBlank()) {
                 if (game.getUser().getUsername().toLowerCase().contains(lowerDevTerm)) {
