@@ -111,15 +111,10 @@ public class Developer extends HttpServlet {
         }
 
         if (action == null) {
-            action = "viewDevHome";
+            url = "public?action=viewCatalog";
         }
 
         switch (action) {
-            case "viewDevHome": {
-                url = "/developer/developerHome.jsp";
-                break;
-            }
-
             case "viewOwnProfile": {
                 url = "/Private?action=viewDev&devID=" + myUser.getUserID();
                 break;

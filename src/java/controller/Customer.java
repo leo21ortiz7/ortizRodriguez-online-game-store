@@ -79,16 +79,11 @@ public class Customer extends HttpServlet {
         }
 
         if (action == null) {
-            action = "viewCustomerHome";
+            url = "Public?action=viewCatalog";
         }
 
         try {
             switch (action) {
-                case "viewCustomerHome": {
-                    url = "/customer/customerHome.jsp";
-                    break;
-                }
-
                 case "viewLibrary": {
                     LinkedHashMap<Integer, Game> libraryGames = LibraryDA.selectLibrary(myUser.getUserID());
                     session.setAttribute("libraryGames", libraryGames);
